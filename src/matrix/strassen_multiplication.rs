@@ -1,5 +1,5 @@
 use super::*;
-const CUTOFF: usize = 32;
+const CUTOFF: usize = 64;
 fn padder(matr: &Matrix<f64>, max_matr_dim: usize) -> Matrix<f64> {
     let log_matr_dim: usize = ((max_matr_dim as f64).log2().ceil() as u64) as usize;
     let padded_matr_dim: usize = 2 << log_matr_dim - 1;
