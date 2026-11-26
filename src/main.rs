@@ -89,7 +89,7 @@ fn main() {
     if write_to_csv(&csv, &vec!["A Dim", "B Dim", "Compute Time (Naive)", "Multi. Count (Naive)", "Compute Time (Strassen)", "Multi. Count (Strassen)", "Compute Ratio", "Multi. Count Ratio"]).is_err() {
         return;
     }
-    for square_dim in 1..16 as usize {
+    for square_dim in 1..11 as usize {
         // Creates random matrices.
         let dimmer = f64::powi(2_f64,square_dim as i32) as usize;
         let (mut b, mut c) = (
@@ -101,7 +101,7 @@ fn main() {
         let (mut now, mut _elapsed) = (Instant::now(), std::time::Duration::new(0, 0));
         
         // Add dim info to record.
-        let (b_dim, c_dim) = (b.dim_str(), c.dim_str());
+        let (b_dim, c_dim) = (format!("{}", &b.dim.0), format!("{}", &c.dim.1));
         record.push(&b_dim);
         record.push(&c_dim);
 
