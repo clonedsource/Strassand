@@ -1,9 +1,8 @@
-#![allow(non_snake_case, dead_code, unused_mut, unused_variables)]
+#![allow(non_snake_case, dead_code, unused_mut, unused_variables, unused_imports)]
 mod matrix;
 use matrix::*;
-use rand::prelude::*;
-
 use std::{env, error::Error, fs::OpenOptions, path::PathBuf, time::{Duration, Instant}};
+
 fn REF64(matrix: &mut Matrix<f64>) {
     matrix.print((false, false));
     println!("+++++ REF +++++");
