@@ -3,7 +3,7 @@ mod matrix;
 use matrix::*;
 use rand::prelude::*;
 
-use std::{env, error::Error, fs::OpenOptions, path::PathBuf, time::Instant};
+use std::{env, error::Error, fs::OpenOptions, path::PathBuf, time::{Duration, Instant}};
 fn REF64(matrix: &mut Matrix<f64>) {
     matrix.print((false, false));
     println!("+++++ REF +++++");
@@ -78,7 +78,7 @@ fn main() {
         return;
     }
     // Make sure csv exists.
-    let csv_res = create_csv("method_diff");
+    let csv_res = create_csv("method_diff_rectangle_128inner");
     if csv_res.is_err() {
         return;
     }
@@ -89,19 +89,21 @@ fn main() {
     if write_to_csv(&csv, &vec!["A Dim", "B Dim", "Compute Time (Naive)", "Multi. Count (Naive)", "Compute Time (Strassen)", "Multi. Count (Strassen)", "Compute Ratio", "Multi. Count Ratio"]).is_err() {
         return;
     }
-    for square_dim in 1..11 as usize {
-        // Creates random matrices.
-        let dimmer = f64::powi(2_f64,square_dim as i32) as usize;
-        let (mut b, mut c) = (
-            random_matrix::<f64>((dimmer, dimmer)),
-            random_matrix::<f64>((dimmer, dimmer)),
-        );
-        // Makes a record & declares relevant information.
+    for row_dim in 30..131 as usize {
+        for col_dim in 30..131 as usize {
+            // Creates estimate of average dim.
+            let dimmer = (row_dim + col_dim) / 2;
+            // Creates random matrices.
+            let (mut b, mut c) = (
+                random_matrix::<f64>((row_dim, 128)),
+                random_matrix::<f64>((128, col_dim)),
+            );
+            // Makes a record & declares relevant information.
         let mut record: Vec<&str> = Vec::new();
         let (mut now, mut _elapsed) = (Instant::now(), std::time::Duration::new(0, 0));
         
         // Add dim info to record.
-        let (b_dim, c_dim) = (format!("{}", &b.dim.0), format!("{}", &c.dim.1));
+        let (b_dim, c_dim) = (&b.dim_str(), &c.dim_str());
         record.push(&b_dim);
         record.push(&c_dim);
 
@@ -118,7 +120,7 @@ fn main() {
 
         // Does Strassen Multiplication.
         now = Instant::now();
-        let (computed_strassen, multiplications2) = strassen_method(&b, &c);
+        let (computed_strassen, multiplications2) = strassen_method_improv(&b, &c);
         _elapsed = now.elapsed();
 
         // Appends record with relevant info from Strassen Multiplication.
@@ -137,7 +139,116 @@ fn main() {
             return;
         }
         println!("Finished writing data to CSV! data: {:?}", &record);
+        }
     }
+    /*
+        for square_dim in 30..331 as usize {
+        // Creates random matrices.
+        let (mut b, mut c) = (
+            random_matrix::<f64>((square_dim, square_dim)),
+            random_matrix::<f64>((square_dim, square_dim)),
+        );
+        
+        // Makes a record & declares relevant information.
+        let mut record: Vec<&str> = Vec::new();
+        let (mut now, mut _elapsed) = (Instant::now(), std::time::Duration::new(0, 0));
+        
+        // Add dim info to record.
+        let (b_dim, c_dim) = (&b.dim_str(), &c.dim_str());
+        record.push(&b_dim);
+        record.push(&c_dim);
+
+        // Does Naive Multiplication.
+        let (computed_naive, multiplications1) = naive_method(&b, &c);
+        _elapsed = now.elapsed();
+
+        // Appends record with relevant info from Naive Multiplication.
+        let formatted_elapsed = format!("{:?}", _elapsed);
+        let formatted_multiplications = format!("{}", multiplications1);
+        record.push(&formatted_elapsed);
+        record.push(&formatted_multiplications);
+        let old_elapsed = _elapsed.clone();
+
+        // Does Strassen Multiplication.
+        now = Instant::now();
+        let (computed_strassen, multiplications2) = strassen_method_improv(&b, &c);
+        _elapsed = now.elapsed();
+
+        // Appends record with relevant info from Strassen Multiplication.
+        let formatted_elapsed = format!("{:?}", _elapsed);
+        let formatted_multiplications = format!("{}", multiplications2);
+        record.push(&formatted_elapsed);
+        record.push(&formatted_multiplications);
+
+        // Append Ratios of Compute & Multi Count.
+        let formatted_comp_ratio = format!("{}", old_elapsed.as_secs_f64() / _elapsed.as_secs_f64());
+        let formatted_multi_ratio = format!("{}", multiplications1 as f64 / multiplications2 as f64);
+        record.push(&formatted_comp_ratio);
+        record.push(&formatted_multi_ratio);
+        // Write record to csv.
+        if write_to_csv(&csv, &record).is_err() {
+            return;
+        }
+        println!("Finished writing data to CSV! data: {:?}", &record);
+        }
+    */
+    /*
+    for square_dim in 30..331 as usize {
+        // Makes a record & declares relevant information.
+        let mut record: Vec<&str> = Vec::new();
+        // Add dim info to record.
+        let dim = format!("({},{})", square_dim, square_dim);
+        record.push(&dim);
+        record.push(&dim);
+        let mut elapsed1: f64 = 0_f64;
+        let mut elapsed2: f64 = 0_f64;
+        let mut multiplications1: usize = 0;
+        let mut multiplications2: usize = 0;
+        for i in 0..5 {
+        // Creates random matrices.
+        let (mut b, mut c) = (
+            random_matrix::<f64>((square_dim, square_dim)),
+            random_matrix::<f64>((square_dim, square_dim)),
+        );
+        
+        let (mut now, mut _elapsed) = (Instant::now(), std::time::Duration::new(0, 0));
+
+        // Does Naive Multiplication.
+        let (computed_naive, _multiplications1) = naive_method(&b, &c);
+        elapsed1 += now.elapsed().as_secs_f64();
+        multiplications1 = _multiplications1;
+        // Does Strassen Multiplication.
+        now = Instant::now();
+        let (computed_strassen, _multiplications2) = strassen_method_improv(&b, &c);
+        elapsed2 += now.elapsed().as_secs_f64();
+        multiplications2 = _multiplications2;
+        };
+        elapsed1 /= 5_f64;
+        elapsed2 /= 5_f64;
+        // Appends record with relevant info from Naive Multiplication.
+        let formatted_elapsed = format!("{:?}", elapsed1);
+        let formatted_multiplications = format!("{}", multiplications1);
+        record.push(&formatted_elapsed);
+        record.push(&formatted_multiplications);
+
+        // Appends record with relevant info from Strassen Multiplication.
+        let formatted_elapsed = format!("{:?}", elapsed2);
+        let formatted_multiplications = format!("{}", multiplications2);
+        record.push(&formatted_elapsed);
+        record.push(&formatted_multiplications);
+
+        // Append Ratios of Compute & Multi Count.
+        let formatted_comp_ratio = format!("{}", elapsed1 / elapsed2);
+        let formatted_multi_ratio = format!("{}", multiplications1 as f64 / multiplications2 as f64);
+        record.push(&formatted_comp_ratio);
+        record.push(&formatted_multi_ratio);
+        // Write record to csv.
+        if write_to_csv(&csv, &record).is_err() {
+            return;
+        }
+        println!("Finished writing data to CSV! data: {:?}", &record);
+    }
+    */
     /*
         let (mut b, mut c) = (
         random_matrix::<f64>((1000, 1000)),

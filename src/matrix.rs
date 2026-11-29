@@ -5,7 +5,8 @@ use rand::prelude::*;
 mod special_matrices;
 mod naive_multiplication;
 mod strassen_multiplication;
-pub use {special_matrices::*, naive_multiplication::*, strassen_multiplication::*};
+mod strassen_multiplication_improv;
+pub use {special_matrices::*, naive_multiplication::*, strassen_multiplication::*, strassen_multiplication_improv::*};
 pub trait MatrixConstructor<Numeric = Self> {
     type Output;
     fn new(dim: (usize, usize), data: Option<Vec<Numeric>>) -> Self::Output;
@@ -73,7 +74,7 @@ impl<T: Display> MatrixFormatters for Matrix<T> {
             }
         );
     }
-    fn dim_str(&self) -> String {return format!("({},{})",self.dim.0, self.dim.1)}
+    fn dim_str(&self) -> String {return format!("({}x{})",self.dim.0, self.dim.1)}
     fn matrix_str(&self) -> String {
         let mut matrix_string: String = String::new();
         for row in 0 .. (self.dim.0) {
