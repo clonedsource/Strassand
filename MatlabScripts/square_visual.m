@@ -17,25 +17,25 @@ z2 = T{:,7};
 % Line of Efficiency
 figure;
 theme(gcf, 'light')
-title('Compute Ratio (Naive / Strassen) - (30, 300)');
+title('Compute Ratio (Naive / Strassen) - (30, 530)');
 subtitle('Strassen more efficient when >1.0 | Strassen less efficient when <1.0');
 xlabel('Dim size'); ylabel('Compute Ratio (Naive / Strassen)');
 line(x,z, 'Color', 'r');
-xlim([30, 330]);
+xlim([30, 530]);
 % Line of Compute Time Ratio
 figure;
 theme(gcf, 'light')
-title('Compute Time Ratio (Naive / Strassen) - (30, 300)');
+title('Compute Time Ratio (Naive / Strassen) - (30, 530)');
 subtitle('Strassen faster when >1.0 | Strassen slower when <1.0');
 xlabel('Dim size'); ylabel('Compute Time Ratio (Naive / Strassen)');
 line(x,z2, 'Color', 'b');
-xlim([30, 330]);
+xlim([30, 530]);
 % Overlay.
 figure;
 theme(gcf, 'light')
-title('(OVERLAY) Compute Time Ratio & Compute Ratio (Naive / Strassen) - (30, 300)');
+title('(OVERLAY) Compute Time Ratio & Compute Ratio (Naive / Strassen) - (30, 530)');
 subtitle('Strassen faster when >1.0 | Strassen slower when <1.0');
 xlabel('Dim size'); ylabel('Compute Time Ratio & Compute Ratio (Naive / Strassen)');
 line(x,z2, 'Color', 'b');
 line(x,z, 'Color', 'r');
-xlim([30, 330]);
+xlim([30, 530]);
