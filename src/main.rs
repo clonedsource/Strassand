@@ -96,7 +96,7 @@ fn empty_csv(csv: &PathBuf) -> Result<(), Box<dyn Error>> {
     return Ok(());
 }
 
-fn produce<F: FnOnce(PathBuf)>(title: &str, closure: F) {
+fn produce<F: FnOnce(PathBuf)>(title: &str, header_data: &Vec<&str>, closure: F) {
     let csv_res = create_csv(title);
     if csv_res.is_err() {
         return;
@@ -107,36 +107,15 @@ fn produce<F: FnOnce(PathBuf)>(title: &str, closure: F) {
         return;
     }; // Empties it if it exists.
     // Adds header to file.
-    if write_to_csv(
-        &csv,
-        &vec![
-            "A Dim",
-            "B Dim",
-            "Compute Time (Naive)",
-            "Multi. Count (Naive)",
-            "Compute Time (Strassen)",
-            "Multi. Count (Strassen)",
-            "Compute Ratio",
-            "Multi. Count Ratio",
-        ],
-    )
-    .is_err()
-    {
-        return;
-    };
+    if write_to_csv(&csv,header_data).is_err(){return;};
     // Runs the closure.
     closure(csv);
 }
 
 fn main() {
-    let production_mode = true;
-    //env::args().for_each(|arg| println!("{}", arg));
-    //terminal::begin();
-
+    let production_mode = false;
     // Make sure folder exists.
-    if let Err(e) = create_folders() {
-        return;
-    }
+    if let Err(e) = create_folders() {return;}
     let rectangle_gen = |row_range: std::ops::Range<usize>, col_range: std::ops::Range<usize>, inner: usize| {
         return move |csv: PathBuf| {
             for row_dim in row_range {
@@ -168,7 +147,7 @@ fn main() {
 
                     // Does Strassen Multiplication.
                     now = Instant::now();
-                    let (computed_strassen, multiplications2) = strassen_method_improv(&b, &c);
+                    let (computed_strassen, multiplications2) = strassen_method(&b, &c);
                     _elapsed = now.elapsed();
 
                     // Appends record with relevant info from Strassen Multiplication.
@@ -226,7 +205,7 @@ fn main() {
 
                     // Does Strassen Multiplication.
                     now = Instant::now();
-                    let (computed_strassen, multiplications2) = strassen_method_improv(&b, &c);
+                    let (computed_strassen, multiplications2) = strassen_method(&b, &c);
                     _elapsed = now.elapsed();
 
                     // Appends record with relevant info from Strassen Multiplication.
@@ -257,7 +236,7 @@ fn main() {
                 // Makes a record & declares relevant information.
                 let mut record: Vec<&str> = Vec::new();
                 // Add dim info to record.
-                let dim = format!("({},{})", square_dim, square_dim);
+                let dim = format!("({}x{})", square_dim, square_dim);
                 record.push(&dim);
                 record.push(&dim);
                 let mut elapsed1: f64 = 0_f64;
@@ -279,7 +258,7 @@ fn main() {
                     multiplications1 = _multiplications1;
                     // Does Strassen Multiplication.
                     now = Instant::now();
-                    let (computed_strassen, _multiplications2) = strassen_method_improv(&b, &c);
+                    let (computed_strassen, _multiplications2) = strassen_method(&b, &c);
                     elapsed2 += now.elapsed().as_secs_f64();
                     multiplications2 = _multiplications2;
                 }
@@ -342,7 +321,7 @@ fn main() {
 
                 // Does Strassen Multiplication.
                 now = Instant::now();
-                let (computed_strassen, multiplications2) = strassen_method_improv(&b, &c);
+                let (computed_strassen, multiplications2) = strassen_method(&b, &c);
                 _elapsed = now.elapsed();
 
                 // Appends record with relevant info from Strassen Multiplication.
@@ -366,47 +345,102 @@ fn main() {
             }
         };
     };
+    let sensitivity_gen = |range: std::ops::Range<usize>| {
+        return move |csv: PathBuf| {
+            // Anon func to find abs difference. Should be as close to zero as possible.
+            let err = |matr32: &Matrix<f32>, matr64: &Matrix<f64>| -> f64 {
+                let mut diff = 0.0_f64;
+                let mut denom = 0.0_f64;
+                for i in 0.. matr32.dim.0 * matr32.dim.1 {
+                    let d = matr32.data[i] as f64 - matr64.data[i];
+                    diff += d * d;
+                    denom += matr64.data[i] * matr64.data[i];
+                };
+                (diff / denom).sqrt() // Normwise relative error
+            };
+            
+            for square_dim in range {
+                // Makes a record & declares relevant information.
+                let mut record: Vec<&str> = Vec::new();
+                // Add dim info to record.
+                let dim = format!("({}x{})", square_dim, square_dim);
+                record.push(&dim);
+                record.push(&dim);
+                
+                    // Creates random matrices.
+                    let (mut b32, mut c32) = (
+                        random_matrix_float_medium::<f32>((square_dim, square_dim)),
+                        random_matrix_float_medium::<f32>((square_dim, square_dim)),
+                    );
+                    let (mut b64, mut c64) = (
+                        Matrix::new((square_dim, square_dim), Some(b32.data.clone().into_iter().map(|x| x as f64).collect::<Vec<f64>>())),
+                        Matrix::new((square_dim, square_dim), Some(c32.data.clone().into_iter().map(|x| x as f64).collect::<Vec<f64>>())),
+                    );
+
+                    // Does Naive Multiplication.
+                    let (computed_naive32, _multiplications1) = naive_method32(&b32, &c32);
+                    let (computed_naive64, _multiplications1) = naive_method(&b64, &c64);
+                    // Does Strassen Multiplication.
+                    let (computed_strassen32, _multiplications2) = strassen_method32(&b32, &c32);
+                    
+                    // Finds Error.
+                    let baseline_64 = computed_naive64.unwrap();
+                    let strassen_err = err(&computed_strassen32.unwrap(), &baseline_64);
+                    let naive_err = err(&computed_naive32.unwrap(), &baseline_64);
+
+                    // Turns Normwise Relative Error Data into Strings.
+                    let strassen_err_str = format!("{}", strassen_err);
+                    let naive_err_str = format!("{}", naive_err);
+                    let total_err_str = format!("{}", strassen_err - naive_err);
+                    let ratio_err_str = format!("{}", strassen_err / naive_err);
+
+                    // Pushes Normwise Relative Error Data to Record.
+                    record.push(&naive_err_str);
+                    record.push(&strassen_err_str);
+                    record.push(&total_err_str);
+                    record.push(&ratio_err_str);
+
+                // Write record to csv.
+                if write_to_csv(&csv, &record).is_err() {
+                    return;
+                }
+                println!("Finished writing data to CSV! data: {:?}", &record);
+            }
+        };
+    };
     if production_mode {
         // Creates the rectangle average inner csv.
-        produce("method_diff_square_aggregate", square_aggregate_gen(30..531 as usize,3));
+        produce("method_diff_sensitivity",&vec![
+            "A Dim",
+            "B Dim",
+            "Normwise Relative Error (Naive)",
+            "Normwise Relative Error (Strassen)",
+            "Difference of Normwise Relative Error (Strassen - Naive)",
+            "Ratio of Normwise Relative Error (Strassen / Naive)",
+        ], sensitivity_gen(30..231 as usize));
         return;
     }
-    /*
-        let (mut b, mut c) = (
-        random_matrix::<f64>((1000, 1000)),
-        random_matrix::<f64>((1000, 1000)),
-    );
-    println!("A(size: {}, dim: {})", b.size_str(), b.dim_str());
-    println!("x");
-    println!("B(size: {}, dim: {})", c.size_str(), c.dim_str());
-    println!("=");
-    println!("+++++ NAIVE MATR MULTI +++++");
-    let (mut now, mut _elapsed) = (Instant::now(), std::time::Duration::new(0, 0));
-    let (computed_naive, multiplications1) = naive_method(&b, &c);
-    _elapsed = now.elapsed();
-    //match computed_naive {
-    //    Ok(matr) => matr.print((false,false)),
-    //    Err(res) => println!("{}", res),
-    //};
-    println!(
-        "+++++ FINISHED ({:?}, {} multiplications) +++++",
-        _elapsed, multiplications1
-    );
-    println!("+++++ STRASSEN MATR MULTI +++++");
-    now = Instant::now();
-    let (computed_strassen, multiplications2) = strassen_method(&b, &c);
-    _elapsed = now.elapsed();
-    //match computed_strassen {
-    //    Ok(matr) => matr.print((false,false)),
-    //    Err(res) => println!("{}", res),
-    //};
-    println!(
-        "+++++ FINISHED ({:?}, {} multiplications) +++++",
-        _elapsed, multiplications2
-    );
-    println!("===== MATRIX USED MEMORY =====");
-    println!("{}", b.size_str());
-    println!("{}", c.size_str());
-    println!("{}", &computed_strassen.unwrap().size_str());
-     */
+
 }
+/*
+For most the following vector reference is great:
+    &vec![
+            "A Dim",
+            "B Dim",
+            "Compute Time (Naive)",
+            "Multi. Count (Naive)",
+            "Compute Time (Strassen)",
+            "Multi. Count (Strassen)",
+            "Compute Ratio",
+            "Multi. Count Ratio",
+        ],
+However for sensitivity testing:
+    &vec![
+            "A Dim",
+            "B Dim",
+            "Absolute Difference (Naive)",
+            "Absolute Difference (Strassen)",
+            "Difference of Absolute Differences (Strassen - Naive)",
+            "Ratio of Absolute Differences (Strassen / Naive)",
+        ],
+*/

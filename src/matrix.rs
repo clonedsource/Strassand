@@ -5,8 +5,7 @@ use rand::prelude::*;
 mod special_matrices;
 mod naive_multiplication;
 mod strassen_multiplication;
-mod strassen_multiplication_improv;
-pub use {special_matrices::*, naive_multiplication::*, strassen_multiplication::*, strassen_multiplication_improv::*};
+pub use {special_matrices::*, naive_multiplication::*, strassen_multiplication::*};
 pub trait MatrixConstructor<Numeric = Self> {
     type Output;
     fn new(dim: (usize, usize), data: Option<Vec<Numeric>>) -> Self::Output;
@@ -312,5 +311,26 @@ pub fn random_matrix<T>(dim: (usize, usize)) -> Matrix<T> where
 {
     let mut rng = rand::rng();
     let closure = |_x: usize, _y: usize| {rng.random_range(i8::MIN+1_i8..i8::MAX).into()};
+    compute_matrix(dim, closure)
+}
+pub fn random_matrix_float_small<T>(dim: (usize, usize)) -> Matrix<T> where
+    T: Copy + Clone + From<i8> + From<i16> + From<f32> + Into<T>
+{
+    let mut rng = rand::rng();
+    let closure = |_x: usize, _y: usize| {rng.random_range(-500.0_f32..500_f32).into()};
+    compute_matrix(dim, closure)
+}
+pub fn random_matrix_float_medium<T>(dim: (usize, usize)) -> Matrix<T> where
+    T: Copy + Clone + From<i8> + From<i16> + From<f32> + Into<T>
+{
+    let mut rng = rand::rng();
+    let closure = |_x: usize, _y: usize| {rng.random_range(-50000.0_f32..50000_f32).into()};
+    compute_matrix(dim, closure)
+}
+pub fn random_matrix_float_large<T>(dim: (usize, usize)) -> Matrix<T> where
+    T: Copy + Clone + From<i8> + From<f32> + Into<T>
+{
+    let mut rng = rand::rng();
+    let closure = |_x: usize, _y: usize| {rng.random_range(-5000000.0_f32..5000000_f32).into()};
     compute_matrix(dim, closure)
 }

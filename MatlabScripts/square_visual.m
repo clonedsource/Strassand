@@ -38,4 +38,5 @@ subtitle('Strassen faster when >1.0 | Strassen slower when <1.0');
 xlabel('Dim size'); ylabel('Compute Time Ratio & Compute Ratio (Naive / Strassen)');
 line(x,z2, 'Color', 'b');
 line(x,z, 'Color', 'r');
+legend('Compute Time Ratio', 'Compute Ratio');
 xlim([30, 530]);
