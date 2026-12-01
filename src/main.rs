@@ -7,7 +7,8 @@ fn create_folders() -> Result<(), Box<dyn Error>> {
     // Can he build it?
     let mut BobTheBuilder = std::fs::DirBuilder::new();
     // Path buffer we build on.
-    let path_buf = env::current_dir()?.join("LocalData");
+    // Fix this
+    let path_buf = env::current_dir()?.join("./LocalData");
     // Creates ../LocalData if it doesn't exist.
     if !&path_buf.exists() {
         BobTheBuilder.create(&path_buf)?;
@@ -84,7 +85,7 @@ fn produce<F: FnOnce(PathBuf)>(title: &str, header_data: &Vec<&str>, closure: F)
 }
 
 fn main() {
-    let production_mode = false;
+    let production_mode = true;
     // Make sure folder exists.
     if let Err(e) = create_folders() {
         return;
