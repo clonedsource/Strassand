@@ -7,8 +7,11 @@ So if you want to just simulate the data (the .zip version is about 10x faster d
   4. Run Processor.m (IN MATLAB MOST LIKELY!)
 
 If you want to do fun stuff with the rust files, here is your discretion:
+
 !! IM NOT RESPONSIBLE IF YOU BREAK THE CODE !!
+
 !! TO MAKE THE CODE WORK PROPERLY, COMMENT OUT LINE 12, UNCOMMENT OUT LINE 13 !!
+
 For building the project (rust files)
   1. Comment out line 13, uncomment out line 12
   2. Run 'cargo build --release' in the a terminal which has its current directory as Strassand (one layer above src)
