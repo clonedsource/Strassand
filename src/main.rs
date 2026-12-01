@@ -8,7 +8,7 @@ fn create_folders() -> Result<(), Box<dyn Error>> {
     let mut BobTheBuilder = std::fs::DirBuilder::new();
     // Path buffer we build on.
     // Fix this
-    let path_buf = env::current_dir()?.join("./LocalData");
+    let path_buf = PathBuf::new().join("./LocalData");
     // Creates ../LocalData if it doesn't exist.
     if !&path_buf.exists() {
         BobTheBuilder.create(&path_buf)?;

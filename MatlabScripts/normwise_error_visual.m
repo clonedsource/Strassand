@@ -38,7 +38,7 @@ ylim([0,.0001]);
 % Overlay.
 figure;
 theme(gcf, 'light')
-title('(OVERLAY) Normwise Relative Error (Naive / Strassen) - (30, 230)');
+title('(OVERLAY) Normwise Relative Error (Naive & Strassen) - (30, 230)');
 % subtitle('Strassen faster when >1.0 | Strassen slower when <1.0');
 xlabel('Dim size'); ylabel('Normwise Relative Error (%)');
 line(x,z2, 'Color', 'b');
