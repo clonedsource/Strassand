@@ -1,42 +1,8 @@
-#![allow(
-    non_snake_case,
-    dead_code,
-    unused_mut,
-    unused_variables,
-    unused_imports
-)]
+#![allow(non_snake_case, unused_mut, unused_variables)]
 mod matrix;
 use matrix::*;
-use std::{
-    env,
-    error::Error,
-    fs::OpenOptions,
-    io::Write,
-    path::PathBuf,
-    range,
-    time::{Duration, Instant},
-};
-
-fn REF64(matrix: &mut Matrix<f64>) {
-    matrix.print((false, false));
-    println!("+++++ REF +++++");
-    let now = Instant::now();
-    for n in 1..matrix.dim.1 {
-        let ri_idx: usize = matrix.index(n, n);
-        if matrix.data[ri_idx] == 0_f64 {
-            continue;
-        };
-        for ri in n..matrix.dim.0 {
-            let rj_idx: usize = matrix.index(ri + 1, n);
-            let factor: f64 = -matrix.data[rj_idx] / matrix.data[ri_idx];
-            matrix.ero3(n, ri + 1, factor);
-            matrix.print((false, false));
-            println!("=========");
-        }
-    }
-    println!("+++++ FINISHED ({:?}) +++++", now.elapsed());
-    matrix.print((false, false));
-}
+use std::{env, error::Error, fs::OpenOptions, io::Write, path::PathBuf, time::Instant};
+// Creates support folders if they do not exist.
 fn create_folders() -> Result<(), Box<dyn Error>> {
     // Can he build it?
     let mut BobTheBuilder = std::fs::DirBuilder::new();
@@ -55,6 +21,7 @@ fn create_folders() -> Result<(), Box<dyn Error>> {
     // Yes he can!
     return Ok(());
 }
+// Creates a .csv if it doesn't exist.
 fn create_csv(title: &str) -> Result<PathBuf, Box<dyn Error>> {
     // Can he build it?
     let mut BobTheBuilder = std::fs::DirBuilder::new();
@@ -68,6 +35,7 @@ fn create_csv(title: &str) -> Result<PathBuf, Box<dyn Error>> {
     // Yes he can!
     return Ok(path_buf);
 }
+// Writes a record to a .csv
 fn write_to_csv(csv: &PathBuf, record: &Vec<&str>) -> Result<(), Box<dyn Error>> {
     // So we can append.
     let file = OpenOptions::new().create(true).append(true).open(csv)?;
@@ -80,6 +48,7 @@ fn write_to_csv(csv: &PathBuf, record: &Vec<&str>) -> Result<(), Box<dyn Error>>
     wtr.flush()?;
     return Ok(());
 }
+// Empties a .csv file if it exists.
 fn empty_csv(csv: &PathBuf) -> Result<(), Box<dyn Error>> {
     // If file doesn't exist, don't bother.
     if let Err(val) = std::fs::exists(csv) {
@@ -95,7 +64,7 @@ fn empty_csv(csv: &PathBuf) -> Result<(), Box<dyn Error>> {
     file.flush()?;
     return Ok(());
 }
-
+// Produces .csv files used for graphing of data given a title, header data, and a closure to run.
 fn produce<F: FnOnce(PathBuf)>(title: &str, header_data: &Vec<&str>, closure: F) {
     let csv_res = create_csv(title);
     if csv_res.is_err() {
@@ -107,7 +76,9 @@ fn produce<F: FnOnce(PathBuf)>(title: &str, header_data: &Vec<&str>, closure: F)
         return;
     }; // Empties it if it exists.
     // Adds header to file.
-    if write_to_csv(&csv,header_data).is_err(){return;};
+    if write_to_csv(&csv, header_data).is_err() {
+        return;
+    };
     // Runs the closure.
     closure(csv);
 }
@@ -115,8 +86,12 @@ fn produce<F: FnOnce(PathBuf)>(title: &str, header_data: &Vec<&str>, closure: F)
 fn main() {
     let production_mode = false;
     // Make sure folder exists.
-    if let Err(e) = create_folders() {return;}
-    let rectangle_gen = |row_range: std::ops::Range<usize>, col_range: std::ops::Range<usize>, inner: usize| {
+    if let Err(e) = create_folders() {
+        return;
+    }
+    let rectangle_gen = |row_range: std::ops::Range<usize>,
+                         col_range: std::ops::Range<usize>,
+                         inner: usize| {
         return move |csv: PathBuf| {
             for row_dim in row_range {
                 for col_dim in col_range.clone() {
@@ -172,7 +147,8 @@ fn main() {
             }
         };
     };
-    let rectangle_avg_gen = |row_range: std::ops::Range<usize>, col_range: std::ops::Range<usize>| {
+    let rectangle_avg_gen = |row_range: std::ops::Range<usize>,
+                             col_range: std::ops::Range<usize>| {
         return move |csv: PathBuf| {
             for row_dim in row_range {
                 for col_dim in col_range.clone() {
@@ -351,14 +327,14 @@ fn main() {
             let err = |matr32: &Matrix<f32>, matr64: &Matrix<f64>| -> f64 {
                 let mut diff = 0.0_f64;
                 let mut denom = 0.0_f64;
-                for i in 0.. matr32.dim.0 * matr32.dim.1 {
+                for i in 0..matr32.dim.0 * matr32.dim.1 {
                     let d = matr32.data[i] as f64 - matr64.data[i];
                     diff += d * d;
                     denom += matr64.data[i] * matr64.data[i];
-                };
+                }
                 (diff / denom).sqrt() // Normwise relative error
             };
-            
+
             for square_dim in range {
                 // Makes a record & declares relevant information.
                 let mut record: Vec<&str> = Vec::new();
@@ -366,39 +342,57 @@ fn main() {
                 let dim = format!("({}x{})", square_dim, square_dim);
                 record.push(&dim);
                 record.push(&dim);
-                
-                    // Creates random matrices.
-                    let (mut b32, mut c32) = (
-                        random_matrix_float_medium::<f32>((square_dim, square_dim)),
-                        random_matrix_float_medium::<f32>((square_dim, square_dim)),
-                    );
-                    let (mut b64, mut c64) = (
-                        Matrix::new((square_dim, square_dim), Some(b32.data.clone().into_iter().map(|x| x as f64).collect::<Vec<f64>>())),
-                        Matrix::new((square_dim, square_dim), Some(c32.data.clone().into_iter().map(|x| x as f64).collect::<Vec<f64>>())),
-                    );
 
-                    // Does Naive Multiplication.
-                    let (computed_naive32, _multiplications1) = naive_method32(&b32, &c32);
-                    let (computed_naive64, _multiplications1) = naive_method(&b64, &c64);
-                    // Does Strassen Multiplication.
-                    let (computed_strassen32, _multiplications2) = strassen_method32(&b32, &c32);
-                    
-                    // Finds Error.
-                    let baseline_64 = computed_naive64.unwrap();
-                    let strassen_err = err(&computed_strassen32.unwrap(), &baseline_64);
-                    let naive_err = err(&computed_naive32.unwrap(), &baseline_64);
+                // Creates random matrices.
+                let (mut b32, mut c32) = (
+                    random_matrix_float_medium::<f32>((square_dim, square_dim)),
+                    random_matrix_float_medium::<f32>((square_dim, square_dim)),
+                );
+                let (mut b64, mut c64) = (
+                    Matrix::new(
+                        (square_dim, square_dim),
+                        Some(
+                            b32.data
+                                .clone()
+                                .into_iter()
+                                .map(|x| x as f64)
+                                .collect::<Vec<f64>>(),
+                        ),
+                    ),
+                    Matrix::new(
+                        (square_dim, square_dim),
+                        Some(
+                            c32.data
+                                .clone()
+                                .into_iter()
+                                .map(|x| x as f64)
+                                .collect::<Vec<f64>>(),
+                        ),
+                    ),
+                );
 
-                    // Turns Normwise Relative Error Data into Strings.
-                    let strassen_err_str = format!("{}", strassen_err);
-                    let naive_err_str = format!("{}", naive_err);
-                    let total_err_str = format!("{}", strassen_err - naive_err);
-                    let ratio_err_str = format!("{}", strassen_err / naive_err);
+                // Does Naive Multiplication.
+                let (computed_naive32, _multiplications1) = naive_method32(&b32, &c32);
+                let (computed_naive64, _multiplications1) = naive_method(&b64, &c64);
+                // Does Strassen Multiplication.
+                let (computed_strassen32, _multiplications2) = strassen_method32(&b32, &c32);
 
-                    // Pushes Normwise Relative Error Data to Record.
-                    record.push(&naive_err_str);
-                    record.push(&strassen_err_str);
-                    record.push(&total_err_str);
-                    record.push(&ratio_err_str);
+                // Finds Error.
+                let baseline_64 = computed_naive64.unwrap();
+                let strassen_err = err(&computed_strassen32.unwrap(), &baseline_64);
+                let naive_err = err(&computed_naive32.unwrap(), &baseline_64);
+
+                // Turns Normwise Relative Error Data into Strings.
+                let strassen_err_str = format!("{}", strassen_err);
+                let naive_err_str = format!("{}", naive_err);
+                let total_err_str = format!("{}", strassen_err - naive_err);
+                let ratio_err_str = format!("{}", strassen_err / naive_err);
+
+                // Pushes Normwise Relative Error Data to Record.
+                record.push(&naive_err_str);
+                record.push(&strassen_err_str);
+                record.push(&total_err_str);
+                record.push(&ratio_err_str);
 
                 // Write record to csv.
                 if write_to_csv(&csv, &record).is_err() {
@@ -410,17 +404,20 @@ fn main() {
     };
     if production_mode {
         // Creates the rectangle average inner csv.
-        produce("method_diff_sensitivity",&vec![
-            "A Dim",
-            "B Dim",
-            "Normwise Relative Error (Naive)",
-            "Normwise Relative Error (Strassen)",
-            "Difference of Normwise Relative Error (Strassen - Naive)",
-            "Ratio of Normwise Relative Error (Strassen / Naive)",
-        ], sensitivity_gen(30..231 as usize));
+        produce(
+            "method_diff_sensitivity",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Normwise Relative Error (Naive)",
+                "Normwise Relative Error (Strassen)",
+                "Difference of Normwise Relative Error (Strassen - Naive)",
+                "Ratio of Normwise Relative Error (Strassen / Naive)",
+            ],
+            sensitivity_gen(30..231 as usize),
+        );
         return;
     }
-
 }
 /*
 For most the following vector reference is great:
