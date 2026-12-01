@@ -48,11 +48,3 @@ subtitle('Strassen faster when >1.0 | Strassen slower when <1.0');
 xlabel('A rows'); ylabel('B cols');
 set(gca, 'YDir', 'normal');
 colormap("default"); colorbar;
-
-
-% 3D height map
-%figure;
-%surf(Xq, Yq, Zq, 'EdgeColor', 'none');
-%colormap(turbo); colorbar;
-%xlabel('A rows'); ylabel('B cols'); zlabel('Compute Ratio');
-%title('Compute Ratio Height Map');

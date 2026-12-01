@@ -89,6 +89,11 @@ fn main() {
     if let Err(e) = create_folders() {
         return;
     }
+    /*
+    Macro for creating closure to use produce on that creates a .csv with records
+    of naive vs strassen on arbitrarily sized inner dimensions and variale sized
+    outer dimensions.
+    */
     let rectangle_gen = |row_range: std::ops::Range<usize>,
                          col_range: std::ops::Range<usize>,
                          inner: usize| {
@@ -147,6 +152,11 @@ fn main() {
             }
         };
     };
+    /*
+    Macro for creating closure to use produce on that creates a .csv with records
+    of naive vs strassen on variale sized outer dimensions. Inner dimension is
+    average of outer dimensions.
+    */
     let rectangle_avg_gen = |row_range: std::ops::Range<usize>,
                              col_range: std::ops::Range<usize>| {
         return move |csv: PathBuf| {
@@ -206,6 +216,11 @@ fn main() {
             }
         };
     };
+    /*
+    Macro for creating closure to use produce on that creates a .csv with records
+    of naive vs strassen on variable square matrices, aggregating the runtimes
+    to create "smoother" data.
+    */
     let square_aggregate_gen = |range: std::ops::Range<usize>, sample_count: usize| {
         return move |csv: PathBuf| {
             for square_dim in range {
@@ -266,6 +281,10 @@ fn main() {
             }
         };
     };
+    /*
+    Macro for creating closure to use produce on that creates a .csv with records
+    of naive vs strassen on variable square matrices.
+    */
     let square_gen = |range: std::ops::Range<usize>| {
         return move |csv: PathBuf| {
             for square_dim in range {
@@ -321,6 +340,10 @@ fn main() {
             }
         };
     };
+    /*
+    Macro for creating closure to use produce on that creates a .csv with records
+    of the Normwise Relative Error of Sensitivity of naive vs strassen for variable square matrices.
+    */
     let sensitivity_gen = |range: std::ops::Range<usize>| {
         return move |csv: PathBuf| {
             // Anon func to find abs difference. Should be as close to zero as possible.
@@ -402,8 +425,121 @@ fn main() {
             }
         };
     };
+    // Set production mode to true for builds of this project.
     if production_mode {
-        // Creates the rectangle average inner csv.
+        /*
+         * Method_diff_rectangle_avginner.csv producer.
+         * (30-130xAVG)x(AVGx30-130).
+         */
+        produce(
+            "method_diff_rectangle_avginner",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Compute Time (Naive)",
+                "Multi. Count (Naive)",
+                "Compute Time (Strassen)",
+                "Multi. Count (Strassen)",
+                "Compute Ratio",
+                "Multi. Count Ratio",
+            ],
+            rectangle_avg_gen(30..131 as usize, 30..131 as usize),
+        );
+        /*
+         * Method_diff_rectangle_48inner.csv producer.
+         * (30-130x48)x(48x30-130).
+         */
+        produce(
+            "method_diff_rectangle_48inner",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Compute Time (Naive)",
+                "Multi. Count (Naive)",
+                "Compute Time (Strassen)",
+                "Multi. Count (Strassen)",
+                "Compute Ratio",
+                "Multi. Count Ratio",
+            ],
+            rectangle_gen(30..131 as usize, 30..131 as usize, 48 as usize),
+        );
+        /*
+         * Method_diff_rectangle_64inner.csv producer.
+         * (30-130x64)x(64x30-130).
+         */
+        produce(
+            "method_diff_rectangle_64inner",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Compute Time (Naive)",
+                "Multi. Count (Naive)",
+                "Compute Time (Strassen)",
+                "Multi. Count (Strassen)",
+                "Compute Ratio",
+                "Multi. Count Ratio",
+            ],
+            rectangle_gen(30..131 as usize, 30..131 as usize, 64 as usize),
+        );
+        /*
+         * Method_diff_rectangle_96inner.csv producer.
+         * (30-130x96)x(96x30-130).
+         */
+        produce(
+            "method_diff_rectangle_96inner",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Compute Time (Naive)",
+                "Multi. Count (Naive)",
+                "Compute Time (Strassen)",
+                "Multi. Count (Strassen)",
+                "Compute Ratio",
+                "Multi. Count Ratio",
+            ],
+            rectangle_gen(30..131 as usize, 30..131 as usize, 96 as usize),
+        );
+        /*
+         * Method_diff_rectangle_128inner.csv producer.
+         * (30-130x128)x(128x30-130).
+         */
+        produce(
+            "method_diff_rectangle_128inner",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Compute Time (Naive)",
+                "Multi. Count (Naive)",
+                "Compute Time (Strassen)",
+                "Multi. Count (Strassen)",
+                "Compute Ratio",
+                "Multi. Count Ratio",
+            ],
+            rectangle_gen(30..131 as usize, 30..131 as usize, 128 as usize),
+        );
+        /*
+         * Method_diff_square_aggregate.csv producer.
+         * (30-530x30-530)x(30-530x30-530).
+         * Aggregates with a sample count of 3.
+         */
+        produce(
+            "method_diff_square_aggregate",
+            &vec![
+                "A Dim",
+                "B Dim",
+                "Compute Time (Naive)",
+                "Multi. Count (Naive)",
+                "Compute Time (Strassen)",
+                "Multi. Count (Strassen)",
+                "Compute Ratio",
+                "Multi. Count Ratio",
+            ],
+            square_aggregate_gen(30..531 as usize, 3),
+        );
+        /*
+         * Method_diff_sensitivity.csv producer.
+         * (30-230x30-230)x(30-230x30-230).
+         */
         produce(
             "method_diff_sensitivity",
             &vec![
