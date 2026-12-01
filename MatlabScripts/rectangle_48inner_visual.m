@@ -14,10 +14,10 @@ y = B(:,2);
 % Height: Multi Count Ratio (column 8, already numeric)
 z = T{:,8};
 
-% Interpolate onto a 100x100 grid (works even if the data isn't a full grid)
+% Interpolate onto a 170x170 grid (works even if the data isn't a full grid)
 F = scatteredInterpolant(x, y, z, 'natural', 'none');
-[Xq, Yq] = meshgrid(linspace(min(x), max(x), 100), ...
-    linspace(min(y), max(y), 100));
+[Xq, Yq] = meshgrid(linspace(min(x), max(x), 170), ...
+    linspace(min(y), max(y), 170));
 Zq = F(Xq, Yq);
 
 % 2D Map of Efficiency
@@ -33,10 +33,10 @@ colormap("default"); colorbar;
 % Height: Compute Time Ratio (column 7, already numeric)
 z = T{:,7};
 
-% Interpolate onto a 100x100 grid (works even if the data isn't a full grid)
+% Interpolate onto a 170x170 grid (works even if the data isn't a full grid)
 F = scatteredInterpolant(x, y, z, 'natural', 'none');
-[Xq, Yq] = meshgrid(linspace(min(x), max(x), 100), ...
-    linspace(min(y), max(y), 100));
+[Xq, Yq] = meshgrid(linspace(min(x), max(x), 170), ...
+    linspace(min(y), max(y), 170));
 Zq = F(Xq, Yq);
 
 % 2D Map of Compute Time

@@ -1,7 +1,18 @@
 #![allow(non_snake_case, unused_mut, unused_variables)]
 mod matrix;
 use matrix::*;
-use std::{env, error::Error, fs::OpenOptions, io::Write, path::PathBuf, time::Instant};
+use std::{
+    error::Error,
+    fs::OpenOptions,
+    io::Write,
+    path::PathBuf,
+    time::{Duration, Instant},
+};
+fn working_dir() -> Result<PathBuf, Box<dyn Error>> {
+    let path_buf = std::env::current_exe()?.parent().unwrap().to_path_buf(); // Use this for building.
+    // let path_buf = std::env::current_dir()?; // Use this for debugging.
+    return Ok(path_buf);
+}
 // Creates support folders if they do not exist.
 fn create_folders() -> Result<(), Box<dyn Error>> {
     // Can he build it?
@@ -9,8 +20,13 @@ fn create_folders() -> Result<(), Box<dyn Error>> {
     // Path buffer we build on.
     // Fix this
 
-    let path_buf = std::env::current_exe()?.join("/LocalData"); // Use this when building.
-    // let path_buf = std::env::current_dir()?.join("/LocalData"); // Use this when debugging.
+    let path_buf = working_dir()?.join("LocalData"); // Use this for building.
+    // let path_buf = std::env::current_dir()?.join("LocalData"); // Use this for debugging.
+    println!(
+        "CREATING FOLDERS IN {:?}!\n IF YOU DONT WANT TO WRITE HERE, ABANDON PROGRAM NOW!",
+        &path_buf
+    );
+    std::thread::sleep(Duration::from_millis(5000));
     // Creates ../LocalData if it doesn't exist.
     if !&path_buf.exists() {
         BobTheBuilder.create(&path_buf)?;
@@ -29,7 +45,7 @@ fn create_csv(title: &str) -> Result<PathBuf, Box<dyn Error>> {
     // Can he build it?
     let mut BobTheBuilder = std::fs::DirBuilder::new();
     // Path buffer we build on.
-    let mut path_buf = env::current_dir()?.join("LocalData/Exports").join(title);
+    let mut path_buf = working_dir()?.join("LocalData/Exports").join(title);
     path_buf.add_extension("csv");
     // Creates ../LocalData/Exports/{title} if it doesn't exist.
     if !&path_buf.exists() {
@@ -432,7 +448,7 @@ fn main() {
     if production_mode {
         /*
          * Method_diff_rectangle_avginner.csv producer.
-         * (30-130xAVG)x(AVGx30-130).
+         * (30-200xAVG)x(AVGx30-200).
          */
         produce(
             "method_diff_rectangle_avginner",
@@ -446,11 +462,11 @@ fn main() {
                 "Compute Ratio",
                 "Multi. Count Ratio",
             ],
-            rectangle_avg_gen(30..131 as usize, 30..131 as usize),
+            rectangle_avg_gen(30..201 as usize, 30..201 as usize),
         );
         /*
          * Method_diff_rectangle_48inner.csv producer.
-         * (30-130x48)x(48x30-130).
+         * (30-200x48)x(48x30-200).
          */
         produce(
             "method_diff_rectangle_48inner",
@@ -464,11 +480,11 @@ fn main() {
                 "Compute Ratio",
                 "Multi. Count Ratio",
             ],
-            rectangle_gen(30..131 as usize, 30..131 as usize, 48 as usize),
+            rectangle_gen(30..201 as usize, 30..201 as usize, 48 as usize),
         );
         /*
          * Method_diff_rectangle_64inner.csv producer.
-         * (30-130x64)x(64x30-130).
+         * (30-200x64)x(64x30-200).
          */
         produce(
             "method_diff_rectangle_64inner",
@@ -482,11 +498,11 @@ fn main() {
                 "Compute Ratio",
                 "Multi. Count Ratio",
             ],
-            rectangle_gen(30..131 as usize, 30..131 as usize, 64 as usize),
+            rectangle_gen(30..201 as usize, 30..201 as usize, 64 as usize),
         );
         /*
          * Method_diff_rectangle_96inner.csv producer.
-         * (30-130x96)x(96x30-130).
+         * (30-200x96)x(96x30-200).
          */
         produce(
             "method_diff_rectangle_96inner",
@@ -500,11 +516,11 @@ fn main() {
                 "Compute Ratio",
                 "Multi. Count Ratio",
             ],
-            rectangle_gen(30..131 as usize, 30..131 as usize, 96 as usize),
+            rectangle_gen(30..201 as usize, 30..201 as usize, 96 as usize),
         );
         /*
          * Method_diff_rectangle_128inner.csv producer.
-         * (30-130x128)x(128x30-130).
+         * (30-200x128)x(128x30-200).
          */
         produce(
             "method_diff_rectangle_128inner",
@@ -518,7 +534,7 @@ fn main() {
                 "Compute Ratio",
                 "Multi. Count Ratio",
             ],
-            rectangle_gen(30..131 as usize, 30..131 as usize, 128 as usize),
+            rectangle_gen(30..201 as usize, 30..201 as usize, 128 as usize),
         );
         /*
          * Method_diff_square_aggregate.csv producer.

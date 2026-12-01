@@ -34,9 +34,10 @@ xlim([30, 530]);
 figure;
 theme(gcf, 'light')
 title('(OVERLAY) Compute Time Ratio & Compute Ratio (Naive / Strassen) - (30, 530)');
-subtitle('Strassen faster when >1.0 | Strassen slower when <1.0');
+subtitle('Strassen faster/more efficient when >1.0 | Strassen slower/less efficient when <1.0');
 xlabel('Dim size'); ylabel('Compute Time Ratio & Compute Ratio (Naive / Strassen)');
 line(x,z2, 'Color', 'b');
 line(x,z, 'Color', 'r');
+line([30,530],[1,1]);
 legend('Compute Time Ratio', 'Compute Ratio');
 xlim([30, 530]);
