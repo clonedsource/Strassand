@@ -10,7 +10,7 @@ If you want to do fun stuff with the rust files, here is your discretion:
 
 !! IM NOT RESPONSIBLE IF YOU BREAK THE CODE !!
 
-!! TO MAKE THE CODE WORK PROPERLY, COMMENT OUT LINE 12, UNCOMMENT OUT LINE 13 !!
+!! TO MAKE THE CODE WORK PROPERLY WITH CARGO RUN, COMMENT OUT LINE 12, UNCOMMENT OUT LINE 13 !!
 
 For building the project (rust files)
   1. Comment out line 13, uncomment out line 12
